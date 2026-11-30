@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 import { supabase } from "../utils/supabase";
+import { buildIcs } from "../utils/ics";
 
 interface EventItem {
   event_id: number;
@@ -71,6 +72,7 @@ export default function CalendarCard() {
   const [events, setEvents] = useState<{ [key: string]: EventItem[] }>({});
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // event form (used for both adding and editing)
   const [newTitle, setNewTitle] = useState("");
@@ -235,6 +237,47 @@ export default function CalendarCard() {
       setIsSyncing(false);
     }
   };
+
+  // .ics export
+  const HandleExport = async () => {
+    const all = Object.values(events).flat();
+    if (all.length === 0){
+      Alert.alert("Nothing to export", "You don't have any events.");
+      return;
+    }
+    try{
+      setIsExporting(true);
+
+      const { File, Paths } = await import("expo-file-system");
+      const Sharing = await import("expo-sharing");
+ 
+      if (!(await Sharing.isAvailableAsync())) {
+        Alert.alert("Export unavailable", "Sharing isn't available on this device.");
+        return;
+      }
+ 
+      const file = new File(Paths.cache, "taskflow-calendar.ics");
+      if (file.exists) file.delete();
+      file.create();
+      file.write(buildIcs(all));
+ 
+      await Sharing.shareAsync(file.uri, {
+        mimeType: "text/calendar",
+        dialogTitle: "Export calendar",
+        UTI: "public.calendar-event",
+      });
+    } catch (error: any) {
+      console.error("Export error:", error);
+      const message: string = error?.message || "";
+      if (message.includes("native module")) {
+        Alert.alert("Update needed", "Export needs the latest TaskFlow build. Install the newest build and try again.");
+      } else {
+        Alert.alert("Export Failed", message || "Could not create the calendar file.");
+      }
+    }finally {
+      setIsExporting(true);
+    }
+  }
 
   // calendar marks
 
@@ -421,6 +464,15 @@ export default function CalendarCard() {
         disabled={isSyncing}
       >
         <Text style={styles.buttonText}>{isSyncing ? "Syncing..." : "Sync Unread Gmail to Calendar"}</Text>
+      </TouchableOpacity>
+
+      {/*Export button */}
+      <TouchableOpacity
+        style={[styles.exportButton, isExporting && styles.buttonDisabled]}
+        onPress={HandleExport}
+        disabled={isExporting}
+      >
+        <Text style={styles.exportButtonText}>{isExporting ? "Preparing..." : "Export Calendar (.ics)"}</Text>
       </TouchableOpacity>
 
       <View style={styles.eventSection}>
@@ -639,6 +691,20 @@ const styles = StyleSheet.create({
   cancelButtonText: {
     color: "#333",
     fontWeight: "bold",
+    fontSize: 14,
+  },
+  exportButton: {
+    marginTop: 6,
+    padding: 10,
+    borderRadius: 6,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: "#007AFF",
+    backgroundColor: '#fff'
+  },
+  exportButtonText: {
+    color: "#007AFF",
+    fontWeight: 'bold',
     fontSize: 14,
   },
 });
