@@ -3,6 +3,15 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, Platform } 
 import { Calendar, DateData } from "react-native-calendars";
 import { supabase } from "../utils/supabase";
 import { buildIcs } from "../utils/ics";
+import {
+  REMINDER_OPTIONS,
+  reminderLabel,
+  ensureNotificationPermission,
+  scheduleEventReminder,
+  cancelEventReminder,
+  rescheduleAllReminders,
+} from "../utils/notifications";
+import { isAuthPKCECodeVerifierMissingError } from "@supabase/supabase-js";
 
 interface EventItem {
   event_id: number;
@@ -11,6 +20,7 @@ interface EventItem {
   start_time: string;
   end_time: string;
   location?: string;
+  reminder_minutes?: number | null;
 }
 
 // date helpers (everything is handled in the device's local time)
@@ -54,6 +64,7 @@ const formatTime = (value: string) => {
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 };
 
+//might delete, used mostly for testing
 const confirmDelete = (title: string, message: string, onConfirm: () => void) => {
   if (Platform.OS === "web") {
     if (window.confirm(`${title}\n\n${message}`)) onConfirm();
@@ -64,6 +75,9 @@ const confirmDelete = (title: string, message: string, onConfirm: () => void) =>
     { text: "Delete", style: "destructive", onPress: onConfirm },
   ]);
 };
+
+const NOTIFICATIONS_OFF_MESSAGE =
+  "Notifications are turned off for TaskFlow. Turn them on in your phone's Settings > Apps > TaskFlow > Notifications, then try again.";
 
 export default function CalendarCard() {
   const [selectedDate, setSelectedDate] = useState(toLocalDateString(new Date()));
@@ -80,8 +94,9 @@ export default function CalendarCard() {
   const [newEndTime, setNewEndTime] = useState("");
   const [newLocation, setNewLocation] = useState("");
   const [newDescription, setNewDescription] = useState("");
+  const [newReminder, setNewReminder] = useState<number | null>(null); //minutes, null = none
 
-  // edit mode: which event is being edited, and which day it lives on
+  // edit mode -> which event is being edited, and which day it's on
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingDate, setEditingDate] = useState("");
 
@@ -129,6 +144,9 @@ export default function CalendarCard() {
         (grouped[key] = grouped[key] || []).push(item);
       });
       setEvents(grouped);
+      
+      //make reminders match database
+      rescheduleAllReminders(data as EventItem[]);
     } catch (err) {
       console.error("Unexpected error loading user events:", err);
     }
@@ -277,7 +295,7 @@ export default function CalendarCard() {
     }finally {
       setIsExporting(true);
     }
-  }
+  };
 
   // calendar marks
 
@@ -304,6 +322,38 @@ export default function CalendarCard() {
     setNewDescription("");
     setEditingId(null);
     setEditingDate("");
+    setNewReminder(null);
+  };
+
+  //for the first time, picking a reminder ask for notification permissions
+  const handleSelectReminder = async (value: number | null) => {
+    if (value === null) {
+      setNewReminder(null);
+      return;
+    }
+    const status = await ensureNotificationPermission();
+    if (status === "granted"){
+      setNewReminder(value);
+      return;
+    }
+    setNewReminder(null);
+    if (status === "unavailable"){
+      Alert.alert("Update needed.", "Install the latest build of TaskFlow.");
+    }else{
+      Alert.alert("Notifications are off.", NOTIFICATIONS_OFF_MESSAGE);
+    }
+  };
+
+  //schedules reminder / says why it can't be set
+  const applyReminder = async (event: EventItem) => {
+    const result = await scheduleEventReminder(event);
+    if(result === "past"){
+      Alert.alert("Reminder not set", "That reminder time has already passed, so no notification will be sent.");
+    }else if(result === "no-permission") {
+      Alert.alert("Notifications are off", NOTIFICATIONS_OFF_MESSAGE);
+    } else if (result === "unavailable" && event.reminder_minutes != null) {
+      Alert.alert("Reminder not set", "Reminders need the latest TaskFlow build.");
+    }
   };
 
   //add event
