@@ -601,6 +601,24 @@ export default function CalendarCard() {
           value={newDescription}
           onChangeText={setNewDescription}
         />
+        <Text style={styles.reminderLabel}>Remind me</Text>
+        <View style={styles.reminderRow}>
+          {REMINDER_OPTIONS.map((option) => {
+            const active = newReminder === option.value;
+            return(
+              <TouchableOpacity key={option.label}
+              onPress={() => handleSelectReminder(option.value)}
+              style={[styles.reminderPill, active && styles.reminderPillActive]}>
+                <Text style={[styles.reminderPillText, active && styles.reminderPillTextActive]}>
+                  {option.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <Text style={styles.reminderHint}>
+          "Reminders are saved locally. Events without a time remind around 9:00 AM."
+        </Text>
         <TouchableOpacity style={styles.button} onPress={isEditing ? handleUpdateEvent : handleAddEvent}>
           <Text style={styles.buttonText}>{isEditing ? "Save Changes" : "Add Event"}</Text>
         </TouchableOpacity>
@@ -757,4 +775,40 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 14,
   },
+  reminderPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    marginRight: 8,
+    marginBottom: 8
+  },
+  reminderPillActive: {
+    backgroundColor: "#007AFF",
+    borderColor: "#007AFF"
+  },
+  reminderLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: 'black',
+    marginBottom: 4
+  },
+  reminderRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap'
+  },
+  reminderHint: {
+    fontSize: 11,
+    color: "#888",
+    marginBottom: 10
+  },
+  reminderPillText: {
+    fontSize: 12,
+    color: "#333"
+  },
+  reminderPillTextActive: {
+    color: "#fff",
+    fontWeight: "600"
+  }
 });
