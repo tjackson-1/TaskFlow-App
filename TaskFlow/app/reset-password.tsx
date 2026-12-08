@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView } from 'react-native';
 import { router } from 'expo-router';
 import { supabase } from '../utils/supabase';
 
@@ -50,22 +50,24 @@ export default function ResetPasswordScreen() {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Set New Password</Text>
-            {!ready ? <Text style={styles.hint}>Verifying reset link...</Text> : null}
-            <TextInput
-                style={styles.input}
-                placeholder="New Password"
-                secureTextEntry
-                value={password}
-                onChangeText={setPassword}
-            />
-            <TouchableOpacity
-                style={[styles.button, (!ready || loading) && styles.buttonDisabled]}
-                onPress={handleUpdatePassword}
-                disabled={loading}
-            >
-                <Text style={styles.buttonText}>{loading ? 'Updating...' : 'Update Password'}</Text>
-            </TouchableOpacity>
+            <KeyboardAvoidingView style={{flex: 1}} behavior='padding'>
+                <Text style={styles.title}>Set New Password</Text>
+                {!ready ? <Text style={styles.hint}>Verifying reset link...</Text> : null}
+                <TextInput
+                    style={styles.input}
+                    placeholder="New Password"
+                    secureTextEntry
+                    value={password}
+                    onChangeText={setPassword}
+                />
+                <TouchableOpacity
+                    style={[styles.button, (!ready || loading) && styles.buttonDisabled]}
+                    onPress={handleUpdatePassword}
+                    disabled={loading}
+                >
+                    <Text style={styles.buttonText}>{loading ? 'Updating...' : 'Update Password'}</Text>
+                </TouchableOpacity>
+            </KeyboardAvoidingView>
         </View>
     );
 }

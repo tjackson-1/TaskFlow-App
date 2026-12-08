@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Alert,
+  KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
   Text,
@@ -129,46 +130,48 @@ export default function App() {
       isSyncing={isSyncing}
       onConnectGmail={handleGoogleSignIn}
       />
-
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.scrollContent}
-        scrollEnabled={!isDrawingLocked}
-      >
-        <CollapsibleSection title="Calendar">
-          <CalendarCard />
-        </CollapsibleSection>
-
-        <View style={styles.divider} />
-
-        <View style={styles.columns}>
-          <View style={styles.leftColumn}>
-            <CollapsibleSection title="Tasks">
-              <TaskCard />
-            </CollapsibleSection>
-          </View>
-        </View>
-        
-        <View style={styles.rightColumn}>
-          <CollapsibleSection title="Whiteboard">
-            <View style={styles.buttonSection}>
-              <TouchableOpacity
-                style={[styles.toggleButton, isDrawingLocked && styles.toggleActive]}
-                onPress={() => setIsDrawingLocked(!isDrawingLocked)}
+      <KeyboardAvoidingView style={{flex: 1}} behavior='padding'>
+        <ScrollView
+                style={styles.container}
+                contentContainerStyle={styles.scrollContent}
+                scrollEnabled={!isDrawingLocked}
+                keyboardShouldPersistTaps='handled'
               >
-                <Text style={styles.toggleText}>
-                  {isDrawingLocked ? '↕' : '✐ᝰ'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                <CollapsibleSection title="Calendar">
+                  <CalendarCard />
+                </CollapsibleSection>
 
-            <Board />
-          </CollapsibleSection>
-          <CollapsibleSection title="Memo Pad">
-            <MemoPad />
-          </CollapsibleSection>
-        </View>
-      </ScrollView>
+                <View style={styles.divider} />
+
+                <View style={styles.columns}>
+                  <View style={styles.leftColumn}>
+                    <CollapsibleSection title="Tasks">
+                      <TaskCard />
+                    </CollapsibleSection>
+                  </View>
+                </View>
+                
+                <View style={styles.rightColumn}>
+                  <CollapsibleSection title="Whiteboard">
+                    <View style={styles.buttonSection}>
+                      <TouchableOpacity
+                        style={[styles.toggleButton, isDrawingLocked && styles.toggleActive]}
+                        onPress={() => setIsDrawingLocked(!isDrawingLocked)}
+                      >
+                        <Text style={styles.toggleText}>
+                          {isDrawingLocked ? '↕' : '✐ᝰ'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    <Board />
+                  </CollapsibleSection>
+                  <CollapsibleSection title="Memo Pad">
+                    <MemoPad />
+                  </CollapsibleSection>
+                </View>
+              </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaProvider>
   );
 }
@@ -204,7 +207,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 4
   },
   scrollContent: {
-    paddingBottom: 100
+    paddingBottom: 300
   },
   buttonSection: {
     marginHorizontal: 4,

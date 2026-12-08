@@ -8,6 +8,7 @@ import {
     TouchableOpacity,
     TextInput,
     Keyboard,
+    KeyboardAvoidingView,
     ActivityIndicator,
 } from 'react-native';
 import { router } from "expo-router";
@@ -71,62 +72,65 @@ export default function Signup({onLoginSwitch}: {onLoginSwitch: () => void}) {
 
     return(
         <SafeAreaView style={styles.safeArea}>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <KeyboardAvoidingView style={{flex: 1}} behavior='padding'>
 
-                    <View style={styles.section}>
-                        <Text style={styles.title}>Create Account</Text>
+                <ScrollView contentContainerStyle={styles.scrollContent}>
 
-                        {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+                        <View style={styles.section}>
+                            <Text style={styles.title}>Create Account</Text>
 
-                        <TextInput style={styles.input}
-                            placeholder="Name"
-                            placeholderTextColor="#999"
-                            value={name}
-                            onChangeText={setName}
-                        />
+                            {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
-                        <TextInput style={styles.input} 
-                            placeholder="Email Address"
-                            placeholderTextColor="#999"
-                            value={email}
-                            onChangeText={setEmail}
-                        />
+                            <TextInput style={styles.input}
+                                placeholder="Name"
+                                placeholderTextColor="#999"
+                                value={name}
+                                onChangeText={setName}
+                            />
 
-                        <TextInput style={styles.input} 
-                            placeholder="Password"
-                            placeholderTextColor="#999"
-                            value={password}
-                            onChangeText={setPassword}
-                            secureTextEntry
-                        />
+                            <TextInput style={styles.input} 
+                                placeholder="Email Address"
+                                placeholderTextColor="#999"
+                                value={email}
+                                onChangeText={setEmail}
+                            />
 
-                        <TextInput style={styles.input} 
-                            placeholder="Confirm Password"
-                            placeholderTextColor="#999"
-                            value={confirmPassword}
-                            onChangeText={setConfirmPassword}
-                            secureTextEntry
-                        />
+                            <TextInput style={styles.input} 
+                                placeholder="Password"
+                                placeholderTextColor="#999"
+                                value={password}
+                                onChangeText={setPassword}
+                                secureTextEntry
+                            />
 
-                        <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]}
-                            onPress={handleSignup}
-                            disabled={loading}
-                        >
-                            {loading ? (
-                                <ActivityIndicator />
-                            ) : (
-                                <Text style={styles.buttonText}>Sign Up</Text>
-                            )}
-                        </TouchableOpacity>
+                            <TextInput style={styles.input} 
+                                placeholder="Confirm Password"
+                                placeholderTextColor="#999"
+                                value={confirmPassword}
+                                onChangeText={setConfirmPassword}
+                                secureTextEntry
+                            />
 
-                        <View style={styles.footer}>
-                            <Text style={styles.footerText}>Already have an account?</Text>
-                            <TouchableOpacity onPress={() => router.replace('/loginPage')}>
-                                <Text style={styles.loginText}>Log In</Text>
+                            <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]}
+                                onPress={handleSignup}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator />
+                                ) : (
+                                    <Text style={styles.buttonText}>Sign Up</Text>
+                                )}
                             </TouchableOpacity>
+
+                            <View style={styles.footer}>
+                                <Text style={styles.footerText}>Already have an account?</Text>
+                                <TouchableOpacity onPress={() => router.replace('/loginPage')}>
+                                    <Text style={styles.loginText}>Log In</Text>
+                                </TouchableOpacity>
+                            </View>
                         </View>
-                    </View>
-            </ScrollView> 
+                </ScrollView> 
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 };
